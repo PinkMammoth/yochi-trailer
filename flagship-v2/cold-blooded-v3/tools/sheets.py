@@ -64,7 +64,7 @@ grid([label(chk(n), c) for n, c in (('arm-A', "A's mask+hand+forearm+cuff"), ('a
 cin = f'{DL}/cold-blooded-v3-cinematic.mp4'
 d, n = frames(cin)
 idx = list(range(118, 226))
-dense = grid([fr(d, i).crop((560, 0, 1400, 900)) for i in idx], 12, 200, 214, 'COLD BLOODED v3 · EVERY frame of the mask movement (cinematic f118-225, 60 fps), face crop of the encoded video',
+dense = grid([fr(d, i).crop((560, 0, 1620, 1060)) for i in idx], 12, 200, 200, 'COLD BLOODED v3 · EVERY frame of the mask movement (cinematic f118-225, 60 fps), face crop of the encoded video',
              [f'f{i}' for i in idx], cap_h=18)
 full = grid([fr(d, i) for i in range(0, n, 6)], 10, 192, 108, 'the whole cut, every 0.1 s', [f'{i / 60:.1f}s' for i in range(0, n, 6)], cap_h=18)
 stack(dense, full).save(f'{DL}/cold-blooded-v3-mask-transition-dense.jpg', quality=86)
