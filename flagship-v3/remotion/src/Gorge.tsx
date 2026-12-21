@@ -87,7 +87,7 @@ export const Gorge: React.FC<World> = ({ t, cam: c, px = null, light = 1, on = [
             const U = l.s === 'L', lit = clamp(((U ? on[0] : on[1]) * 1.12 - l.o) * 9); if (lit <= 0) continue;
             const dead = U ? 0 : clamp((out * 1.15 - (l.x - 1380) / 620) * 6); if (dead >= 1) continue;
             const m = proj(c, U ? DEPTH.cliffL : DEPTH.cliffR), pop = 1 + 1.6 * clamp(1 - Math.abs(lit - 0.6) * 2.4);
-            const s = 15 * l.r * m.k * pop, a = lit * (1 - dead) * (0.82 + 0.18 * Math.sin(t * (2 + l.r * 2) + l.p)) * (dim < 1 ? 0.4 + 0.6 * dim : 1);
+            const s = (15 + 9 * (1 - picked)) * l.r * m.k * pop, a = lit * (1 - dead) * (0.82 + 0.18 * Math.sin(t * (2 + l.r * 2) + l.p)) * (dim < 1 ? 0.4 + 0.6 * dim : 1);
             const X = m.x(l.x), YY = m.y(l.y);
             ctx.globalAlpha = a * (1 - picked); if (picked < 1) ctx.drawImage(glow('255,214,150'), X - s / 2, YY - s / 2, s, s);
             ctx.globalAlpha = a * picked; if (picked > 0) ctx.drawImage(glow(U ? '90,240,155' : '255,96,124'), X - s / 2, YY - s / 2, s, s);

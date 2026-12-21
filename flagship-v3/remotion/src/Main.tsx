@@ -32,7 +32,7 @@ const mix = (a: Cam, b: Cam, k: number): Cam => ({ x: lerp(a.x, b.x, k), y: lerp
 /** film time inside a sequence that starts at s */
 const useFT = (s: number) => (fr(s) + useCurrentFrame()) / FPS;
 const Cut: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a, b, children }) => <Sequence from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}>{children}</Sequence>;
-const Flash: React.FC<{ t: number; at: number; n?: number }> = ({ t, at, n = 1 }) => { const f = Math.round((t - at) * FPS); return f >= 0 && f < n ? <AbsoluteFill style={{ background: PAPER.bg }} /> : null; };
+const Flash: React.FC<{ t: number; at: number; n?: number }> = ({ t, at, n = 1 }) => { const f = Math.round((t - at) * FPS); return f >= 0 && f < n ? <div style={{ position: 'absolute', inset: -80, background: PAPER.bg }} /> : null; };
 
 // ------------------------------------------------------------------ 0. the question
 const Cold: React.FC = () => {
@@ -93,7 +93,7 @@ const NightFalls: React.FC = () => {
       <PullbackScene t={PT.end + 0.4 + s} grade={false} />
       {s < 0.75 && <AbsoluteFill style={{ background: INK, clipPath: burst(878, 860, R * 1.09, 11, 150, 0.3) }} />}
       <AbsoluteFill style={{ clipPath: s < 0.75 ? burst(878, 860, R) : undefined }}>
-        <Gorge t={t} cam={cam} on={[on, on]} picked={picked} shake={sh} dim={1.75}>
+        <Gorge t={t} cam={cam} on={[on, on]} picked={picked} shake={sh} dim={lerp(2.3, 1.75, picked)}>
           <FFA t={t} color={CREAM} />
           <Big t={t} t0={TL.night + BAR} x={960} y={72} size={98}>EVERYONE PICKS A SIDE</Big>
           <Big t={t} t0={TL.night + BAR + 2 * B} x={960} y={196} size={50} mono ls="0.06em">WHOEVER'S RIGHT SPLITS THE POOL</Big>
@@ -203,8 +203,8 @@ const Close: React.FC = () => {
       <Gorge t={t} cam={cam} px={px} light={1.15} shake={sh} rise={1800 * easeOut(s / 0.8)} out={easeInOut((s - 0.25) / 0.7)}>
         <Canvas2D draw={(ctx) => { const e = easeOut(s / 0.9), y = 540; ctx.strokeStyle = '#d9ffe8'; for (let i = 0; i < 2; i++) { ctx.globalAlpha = (1 - e) * (i ? 0.4 : 0.9); ctx.lineWidth = 26 * (1 - e) + 2; ctx.beginPath(); ctx.ellipse(x, y + 60, 1500 * e * (1 - 0.18 * i), 420 * e * (1 - 0.18 * i), 0, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 1;
           focusLines(ctx, 1920, 1080, [x, 420], [360, 420], 130, '#eafff2', 0.5 * (1 - clamp(s / 0.45)), 7, t); }} />
-        <Big t={t} t0={TL.close + 0.05} x={x - 130} y={334} size={116} anchor="r" from={1.7}>CLOSED</Big>
-        <Big t={t} t0={TL.close + 0.05} x={x + 130} y={268} size={250} anchor="l" from={1.7}>UP</Big>
+        <Big t={t} t0={TL.close + 0.05} x={x - 130} y={334} size={116} anchor="r" from={1.3}>CLOSED</Big>
+        <Big t={t} t0={TL.close + 0.05} x={x + 130} y={268} size={250} anchor="l" from={1.3}>UP</Big>
         <Flash t={t} at={TL.close} n={1} />
       </Gorge>
     </AbsoluteFill>
@@ -218,8 +218,8 @@ const COINS = [0, 1, 3, 5].map((i) => ({ i, s: [246, 0, 202, 202][0] }));
 /** the peak: the smallest stake, the biggest face, and it rains (her own painted coins) */
 const WinLucky: React.FC = () => {
   const t = useCurrentFrame() / FPS, z = 1.02 + 0.32 * Math.pow(1 - easeOut(t / 0.35), 1) + 0.03 * t, sh = shakeAt(t, [{ t: 0, px: 12, dur: 0.4 }]);
-  const coins = (near: boolean) => { const r = mulberry(near ? 5 : 77); return Array.from({ length: near ? 13 : 34 }, (_, k) => {
-    const c = COINS[Math.floor(r() * 4)], d = near ? 1.15 + r() * 1.3 : 0.34 + r() * 0.5, x = r() * 2000 - 40, y0 = -r() * 1500 - 100, v = (near ? 1250 : 780) * (0.8 + r() * 0.5), sp = 2 + r() * 5, ph = r() * 6.28, w0 = (r() - 0.5) * 240;
+  const coins = (near: boolean) => { const r = mulberry(near ? 5 : 77); return Array.from({ length: near ? 18 : 64 }, (_, k) => {
+    const c = COINS[Math.floor(r() * 4)], d = near ? 1.15 + r() * 1.3 : 0.34 + r() * 0.5, x1 = r() * 1330 - 40, x = x1 < 640 ? x1 : x1 + 710, y0 = -r() * (near ? 2300 : 2000) - 100, v = (near ? 1250 : 780) * (0.8 + r() * 0.5), sp = 2 + r() * 5, ph = r() * 6.28, w0 = (r() - 0.5) * 240;
     const y = y0 + v * (t + 0.55) + 240 * t * t; r(); if (y > 1300 || y < -260) return null; const cs = Math.cos(ph + sp * t);
     return <Img key={k} src={staticFile(`night/coin-${c.i}.png`)} style={{ position: 'absolute', left: x, top: y, width: 170 * d, transform: `rotate(${ph * 57 + w0 * t}deg) scaleX(${Math.sign(cs || 1) * Math.max(0.22, Math.abs(cs))})`, filter: near ? `blur(${(1.4 + (d - 1.15) * 5).toFixed(1)}px)` : undefined }} />; }); };
   return (
@@ -239,7 +239,7 @@ const CBC = { ...CB_TRAILER, dur: 7 * B, seal: undefined, cams: [{ t: 0, c: [705
 const LoseCB: React.FC = () => { const t = useCurrentFrame() / FPS; return <AbsoluteFill><ColdBlooded3Shot cut={CBC} type={false} /><Pay t={t} t0={4 * B} handle="frost" amount="−80" win={false} w={480} h={250} /><AbsoluteFill style={{ background: '#0f0d0b', opacity: easeInOut((t - 6.5 * B) / (0.45 * B)) }} /></AbsoluteFill>; };
 
 // ------------------------------------------------------------------ 6. the roster: whose face will you wear
-const ROLL = ['rampage', 'starter-night-shift', 'in-the-green', 'starter-perma-bull-v2', 'ronin', 'whale', 'took-the-pool', 'starter-doomer', 'bloodsport', 'insider-v2', 'starter-strategist-v3', 'final-three', 'duel-master', 'bughunter', 'starter-contrarian',
+const ROLL = ['starter-fomo-v2', 'starter-night-shift', 'in-the-green', 'starter-perma-bull-v2', 'ronin', 'whale', 'took-the-pool', 'starter-doomer', 'bloodsport', 'insider-v2', 'starter-strategist-v3', 'final-three', 'duel-master', 'bughunter', 'starter-contrarian',
   'deadeye', 'hundred-trials', 'starter-degenerate', 'high-roller-v2', 'starter-bagholder-v2', 'last-legend', 'untouchable', 'starter-lucky-fool', 'cold-blooded-v2'];
 const Roster: React.FC = () => {
   const t = useCurrentFrame() / FPS, b = t / B, half = Math.min(15, Math.floor(b * 2)), W = 632;
@@ -248,7 +248,7 @@ const Roster: React.FC = () => {
       {[0, 1, 2].map((c) => { const step = Math.max(0, Math.floor((half + 2 - c) / 3)), idx = (step * 3 + c) % ROLL.length, t0 = Math.max(0, (step * 3 - 2 + c) * B / 2), k = easeOut((t - t0) / 0.14);
         return <div key={c} style={{ position: 'absolute', left: c * (W + 12), top: 0, width: W, height: 1080, overflow: 'hidden' }}><div style={{ position: 'absolute', inset: 0, transform: `scale(${1.3 - 0.26 * k})` }}><Face id={ROLL[idx]} w={W} h={1080} z={0.95} fy={0.4} /></div></div>; })}
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 236, background: PAPER.bg }} />
-      {b < 4 ? <Big t={t} t0={0} x={960} y={904} size={112} color={PAPER.ink}>28 FACES TO PLAY</Big> : <Big t={t} t0={4 * B} x={960} y={904} size={112} color={PAPER.ink}>18 YOU HAVE TO EARN</Big>}
+      {b < 4 ? <Big t={t} t0={0} from={1.12} x={960} y={904} size={112} color={PAPER.ink}>28 FACES TO PLAY</Big> : <Big t={t} t0={4 * B} from={1.12} x={960} y={904} size={112} color={PAPER.ink}>18 YOU HAVE TO EARN</Big>}
     </AbsoluteFill>
   );
 };
