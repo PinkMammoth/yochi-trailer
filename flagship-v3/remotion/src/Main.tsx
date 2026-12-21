@@ -31,11 +31,11 @@ import { B, BAR, candleAt, FPS, fr, TL } from './tl';
 const mix = (a: Cam, b: Cam, k: number): Cam => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: a.z * Math.pow(b.z / a.z, k), f: lerp(a.f ?? 0, b.f ?? 0, k), px: lerp(a.px ?? 0, b.px ?? 0, k), py: lerp(a.py ?? 0, b.py ?? 0, k), r: lerp(a.r ?? 0, b.r ?? 0, k) });
 /** film time inside a sequence that starts at s */
 const useFT = (s: number) => (fr(s) + useCurrentFrame()) / FPS;
-const Cut: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a, b, children }) => <Sequence from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}>{children}</Sequence>;
+export const Cut: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a, b, children }) => <Sequence from={fr(a)} durationInFrames={Math.max(1, fr(b) - fr(a))}>{children}</Sequence>;
 const Flash: React.FC<{ t: number; at: number; n?: number }> = ({ t, at, n = 1 }) => { const f = Math.round((t - at) * FPS); return f >= 0 && f < n ? <div style={{ position: 'absolute', inset: -80, background: PAPER.bg }} /> : null; };
 
 // ------------------------------------------------------------------ 0. the question
-const Cold: React.FC = () => {
+export const Cold: React.FC = () => {
   const t = useFT(0), c1 = t < BAR, s = c1 ? t : t - BAR;
   const p = c1 ? 0.95 + 0.55 * easeOut(s / 0.3) + 0.05 * s : lerp(1.5, -0.86, easeOut(s / 0.16)) - 0.12 * Math.min(1, s);
   const cam = mix({ x: 925, y: 580, z: 1.24, f: 0.06 }, { x: 960, y: 566, z: 1.06 }, easeOut(t / 2.7));
@@ -109,18 +109,18 @@ const NightFalls: React.FC = () => {
 const CASTING: [string, string, string, boolean, number?, number?][] = [
   ['high-roller-v2', 'high_roll', '100', true, 1.4], ['cold-blooded-v2', 'frost', '80', false, 1.4], ['untouchable', 'ghost', '40', true, 1.42],
   ['last-legend', 'oldguard', '75', false, 1.45], ['bloodsport', 'vex', '60', true, 1.42], ['deadeye', 'longshot', '50', false, 1.5]];
-const Player: React.FC<{ i: number }> = ({ i }) => { const t = useCurrentFrame() / FPS, [id, h, a, up, z] = CASTING[i]; return <Pick t={t} dur={2 * B} id={id} handle={h} amt={a} up={up} z={z} flip={i % 2 === 1} />; };
+export const Player: React.FC<{ i: number }> = ({ i }) => { const t = useCurrentFrame() / FPS, [id, h, a, up, z] = CASTING[i]; return <Pick t={t} dur={2 * B} id={id} handle={h} amt={a} up={up} z={z} flip={i % 2 === 1} />; };
 
 /** the nobody: only her eyes in the dark, and the smallest stake in the film */
-const Lucky: React.FC = () => {
+export const Lucky: React.FC<{ at?: number }> = ({ at = 3 }) => {   // `at`: the beat her stake lands on
   const t = useCurrentFrame() / FPS, open = easeOut(t / 0.35), h = lerp(8, 430, open), k = 1 + 0.035 * t;
   const eyes = (z: number) => <div style={{ position: 'absolute', left: 0, top: 540 - h / 2 - 70, width: 1920, height: h, overflow: 'hidden' }}><Face id="starter-lucky-fool" w={1920} h={h} z={z} fx={0.4} fy={0.62} /></div>;
   return (
     <AbsoluteFill style={{ background: SUMI.bg }}>
       {eyes(1.62 * k)}
-      <Big t={t} t0={0.34} x={140} y={790} size={58} mono ls="0.02em" from={1.1}>lucky</Big>
-      <Big t={t} t0={3 * B} x={960} y={762} size={128} color={CREAM}>5 USDC</Big>
-      {t > 3 * B && <div style={{ position: 'absolute', right: 140, top: 768, display: 'flex', gap: 20, alignItems: 'center', fontFamily: DELA, fontSize: 116, lineHeight: 1, color: UP }}><Tri up s={80} c={UP} />UP</div>}
+      <Big t={t} t0={Math.min(0.34, at * B - 0.3)} x={140} y={790} size={58} anchor="l" mono ls="0.02em" from={1.1}>lucky</Big>
+      <Big t={t} t0={at * B} x={960} y={762} size={128} color={CREAM}>5 USDC</Big>
+      {t > at * B && <div style={{ position: 'absolute', right: 140, top: 768, display: 'flex', gap: 20, alignItems: 'center', fontFamily: DELA, fontSize: 116, lineHeight: 1, color: UP }}><Tri up s={80} c={UP} />UP</div>}
     </AbsoluteFill>
   );
 };
@@ -137,7 +137,7 @@ const Lock: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 4. the candle
-const Opens: React.FC = () => {
+export const Opens: React.FC = () => {
   const t = useFT(TL.open), s = t - TL.open, px = candleAt(t), wide = s < 4 * B;
   const cam = wide ? mix({ x: 915, y: 640, z: 1.75, f: 0.1 }, { x: 985, y: 566, z: 1.02 }, easeOut(s / 0.5)) : mix({ x: 905, y: 742, z: 3.0, r: -1.2 }, { x: 912, y: 730, z: 2.55, r: -0.6 }, (s - 4 * B) / (4 * B));
   const sh = shakeAt(t, [{ t: TL.open, px: 26, dur: 0.8 }, { t: TL.open + 4 * B, px: 10, dur: 0.4 }]);
@@ -151,7 +151,7 @@ const Opens: React.FC = () => {
 };
 const REACT: [string, number, number][] = [['starter-fomo-v2', 1.55, 0.5], ['starter-paper-hands', 1.6, 0.52], ['starter-degenerate', 1.65, 0.5], ['starter-lucky-fool', 1.9, 0.5]];
 /** the UP side watching it fall: the crimson candle body drops between two faces, deeper every beat */
-const Dread: React.FC<{ i: number }> = ({ i }) => {
+export const Dread: React.FC<{ i: number }> = ({ i }) => {
   const f = useCurrentFrame(), t = f / FPS, [id, z] = REACT[i], left = i % 2 === 0, sh = shakeAt(t, [{ t: 0, px: 12, dur: 0.25 }]);
   const drop = lerp(0.35 + 0.2 * i, 0.45 + 0.2 * i, easeOut(t / 0.2)) * 1080;
   return (
@@ -166,8 +166,8 @@ const Dread: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 const CALMS: [string, number, number, number][] = [['cold-blooded-v2', 1.9, 0.43, 0.78], ['untouchable', 2.0, 0.52, 0.5], ['starter-lucky-fool', 1.75, 0.4, 0.66]];
-const Turn: React.FC = () => {
-  const t = useFT(TL.turn), s = t - TL.turn, px = candleAt(t), b = s / B;
+export const Turn: React.FC<{ remap?: (local: number) => number }> = ({ remap }) => {   // remap: local seconds -> film time (the cutdown plays it faster)
+  const ft = useFT(TL.turn), t = remap ? remap(ft - TL.turn) : ft, s = t - TL.turn, px = candleAt(t), b = s / B;
   const last = b >= 12, hush = b >= 15;
   let cam: Cam;
   if (b < 4) cam = mix({ x: 915, y: 735, z: 2.3, r: 0.8 }, { x: 915, y: 690, z: 1.95 }, easeInOut(b / 4));             // the bottom: her, and the foot of it
@@ -193,7 +193,7 @@ const Eyes: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 5. the close
-const Close: React.FC = () => {
+export const Close: React.FC = () => {
   const t = useFT(TL.close), s = t - TL.close, px = candleAt(t);
   const cam = mix({ x: 930, y: 560, z: 1.42, f: 0.08 }, { x: 975, y: 562, z: 1.03 }, easeOut(s / 0.7));
   const sh = shakeAt(t, [{ t: TL.close, px: 34, dur: 1.0 }]), x = candleX(cam);
@@ -216,7 +216,7 @@ const WinUN: React.FC = () => { const t = useCurrentFrame() / FPS; return <Absol
 
 const COINS = [0, 1, 3, 5].map((i) => ({ i, s: [246, 0, 202, 202][0] }));
 /** the peak: the smallest stake, the biggest face, and it rains (her own painted coins) */
-const WinLucky: React.FC = () => {
+export const WinLucky: React.FC<{ line?: string }> = ({ line }) => {   // `line`: a rule on a green band instead of her payout
   const t = useCurrentFrame() / FPS, z = 1.02 + 0.32 * Math.pow(1 - easeOut(t / 0.35), 1) + 0.03 * t, sh = shakeAt(t, [{ t: 0, px: 12, dur: 0.4 }]);
   const coins = (near: boolean) => { const r = mulberry(near ? 5 : 77); return Array.from({ length: near ? 18 : 64 }, (_, k) => {
     const c = COINS[Math.floor(r() * 4)], d = near ? 1.15 + r() * 1.3 : 0.34 + r() * 0.5, x1 = r() * 1330 - 40, x = x1 < 640 ? x1 : x1 + 710, y0 = -r() * (near ? 2300 : 2000) - 100, v = (near ? 1250 : 780) * (0.8 + r() * 0.5), sp = 2 + r() * 5, ph = r() * 6.28, w0 = (r() - 0.5) * 240;
@@ -225,11 +225,12 @@ const WinLucky: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#e8d9b9', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${sh.x}px,${sh.y}px) scale(1.012)` }}>
-        <Face id="starter-lucky-fool" w={1920} h={1080} z={1.4 * z} fx={0.5} fy={0.5} />
+        <Face id="starter-lucky-fool" w={1920} h={1080} z={(line ? 1.24 : 1.4) * z} fx={0.5} fy={line ? 0.44 : 0.5} />
         {coins(false)}
       </AbsoluteFill>
       {coins(true)}
-      <Pay t={t} t0={B} handle="lucky · put in 5" amount="+6.58" win side="l" w={600} />
+      {line ? <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1920, height: 200, background: UP, transform: `translateY(${200 * (1 - easeOut((t - 0.12) / 0.16))}px)`, fontFamily: DELA, fontSize: 70, lineHeight: '200px', textAlign: 'center', whiteSpace: 'nowrap', color: INK }}>{line}</div>
+        : <Pay t={t} t0={B} handle="lucky · put in 5" amount="+6.58" win side="l" w={600} />}
     </AbsoluteFill>
   );
 };
@@ -254,7 +255,7 @@ const Roster: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 7. the seal
-const End: React.FC = () => {
+export const End: React.FC<{ d?: [number, number, number] }> = ({ d = [0.3, 0.55, 0.85] }) => {
   const t = useFT(TL.end), s = t - TL.end, S = TL.stab, k = stampK(t, S - 0.07, 0), hit = shakeAt(t, [{ t: TL.end, px: 10, dur: 0.4 }, { t: S, px: 9, dur: 0.45 }]);
   const line = (at: number, y: number, size: number, col: string, txt: string, mono = false, ls = '0') => { const e = easeOut((t - at) / 0.3); return <div style={{ position: 'absolute', left: 0, right: 0, top: y + 18 * (1 - e), textAlign: 'center', opacity: e, fontFamily: mono ? MONO : DELA, fontWeight: mono ? 800 : 400, fontSize: size, lineHeight: 1, letterSpacing: ls, color: col }}>{txt}</div>; };
   return (
@@ -267,10 +268,10 @@ const End: React.FC = () => {
         {t >= S - 0.02 && <Canvas2D draw={(ctx) => splatter(ctx, 960, 232, 300, clamp((t - S) / 0.18), 'rgba(22,19,15,.82)', 12, 46)} />}
         {k.a > 0 && <Img src={staticFile('logo/yochi-seal-paper.svg')} style={{ position: 'absolute', left: 960 - 145, top: 88, width: 290, height: 290, opacity: k.a, transform: `scale(${k.s}) rotate(${k.r - 6}deg)` }} />}
         {t >= S && <Big t={t} t0={S + 0.02} x={960} y={420} size={196} color={PAPER.ink}>YOCHI</Big>}
-        {line(S + 0.3, 652, 66, PAPER.ink, 'Call it right. Take the pool.')}
-        {line(S + 0.55, 768, 76, '#b3301e', 'yochigg.xyz', true, '0.08em')}
-        {line(S + 0.85, 898, 34, PAPER.ink, 'DUELS · FREE FOR ALL · BATTLE ROYALE', true, '0.14em')}
-        {line(S + 0.85, 978, 28, '#5d5548', '18+ · REAL-MONEY GAMEPLAY · PLAY RESPONSIBLY', true, '0.12em')}
+        {line(S + d[0], 652, 66, PAPER.ink, 'Call it right. Take the pool.')}
+        {line(S + d[1], 768, 76, '#b3301e', 'yochigg.xyz', true, '0.08em')}
+        {line(S + d[2], 898, 34, PAPER.ink, 'DUELS · FREE FOR ALL · BATTLE ROYALE', true, '0.14em')}
+        {line(S + d[2], 978, 28, '#5d5548', '18+ · REAL-MONEY GAMEPLAY · PLAY RESPONSIBLY', true, '0.12em')}
       </AbsoluteFill>
       {s < 0.05 && <AbsoluteFill style={{ background: '#fff' }} />}
     </AbsoluteFill>

@@ -25,6 +25,14 @@ Every player is a lantern: UP on the left cliff, DOWN on the right. When it clos
 | 0:52.7 | 28 FACES TO PLAY / 18 YOU HAVE TO EARN |
 | 0:55.4 | YOUR CALL, the seal, YOCHI, *Call it right. Take the pool.*, yochigg.xyz (held 4 s) |
 
+## The 15 second ad
+`deliverables/yochi-one-candle-15s_16x9_v1.mp4`: eleven bars, exactly 900 frames, `remotion/src/Ad15.tsx` + `audio/build_ad15.py`.
+The question (2 bars), three picks (2), the candle falls, turns and goes quiet (2), CLOSED UP (1), WHOEVER'S RIGHT SPLITS THE POOL (1), the seal (3).
+It shows stakes but **no payout figure**, so open item 1 below does not hold it back. Items 2, 3 and 4 still apply.
+```bash
+python3 audio/build_ad15.py && cd remotion && bash tools/render_ad15.sh v2
+```
+
 ## What was reused, what is new
 - **Reused, imported read-only from `flagship-v2/`:** duel scenes, High Roller, Untouchable, Cold Blooded and Last Legend performances.
 - **Copied, then changed here:** `Pullback.tsx` (retimed), `Strike.tsx` (both paintings ended in ruler-straight crop cuts on the
