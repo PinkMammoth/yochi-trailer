@@ -102,7 +102,6 @@ const Round: React.FC = () => {
   return (
     <Gorge t={t} cam={cam} px={px} light={1.08} shake={sh} rise={s < 0.8 ? -700 * s : -560 + 900 * (s - 0.8)} line={1}>
       {q >= 1 && <div style={{ position: 'absolute', left: 110, top: 400, fontFamily: DELA, fontSize: 210, lineHeight: 1, color: CREAM, transformOrigin: 'left center', transform: `scale(${1 + 0.14 * Math.exp(-sb * 14)})` }}>0:0{n}</div>}
-      <Flash t={t} at={TL.open} />
     </Gorge>
   );
 };

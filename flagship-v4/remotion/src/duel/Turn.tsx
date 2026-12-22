@@ -3,7 +3,8 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { DELA, DOWN, PAPER, SUMI } from '../../../../flagship-v2/film/remotion/src/lib/brand';
-import { Flat, Painting, type Cam } from '../../../../flagship-v2/film/remotion/src/lib/camera';
+import { Flat, type Cam } from '../../../../flagship-v2/film/remotion/src/lib/camera';
+import { Painting } from './Painting';
 import { Canvas2D, useFmt } from '../../../../flagship-v2/film/remotion/src/lib/frame';
 import { focusLines } from '../../../../flagship-v2/film/remotion/src/lib/manga';
 import { clamp, easeIn, easeInOut, easeOut, lerp, slamK } from '../../../../flagship-v2/film/remotion/src/lib/motion';

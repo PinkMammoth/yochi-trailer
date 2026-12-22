@@ -91,7 +91,7 @@ export const Wall: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: INK, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 4 * h, overflow: 'hidden' }}><AbsoluteFill style={{ width: 1920, height: 4 * h, transform: `scale(${z})`, transformOrigin: '50% 40%' }}>
-        {WALL.map((id, i) => { const c = i % 7, r = Math.floor(i / 7), e = easeOut((t - 0.022 * (Math.abs(c - 3) + 1.4 * Math.abs(r - 1)) * 2) / 0.13), free = FREE.includes(id);
+        {WALL.map((id, i) => { const c = i % 7, r = Math.floor(i / 7), e = easeOut((t + 0.09 - 0.022 * (Math.abs(c - 3) + 1.4 * Math.abs(r - 1)) * 2) / 0.13), free = FREE.includes(id);
           return <div key={id} style={{ position: 'absolute', left: c * w + 2, top: r * h + 2, width: w - 4, height: h - 4, overflow: 'hidden', opacity: e, transform: `scale(${1.3 - 0.3 * e})`, filter: free && dim > 0 ? `brightness(${1 - 0.74 * dim}) saturate(${1 - 0.5 * dim})` : undefined }}><Face id={id} w={w - 4} h={h - 4} z={0.36} fy={0.5} fx={id === 'grudge-settled' ? 0.3 : 0.5} /></div>; })}
       </AbsoluteFill></div>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: band, background: PAPER.bg }} />
